@@ -1,9 +1,9 @@
 stateDiagram-v2
-    [*] --> New : клиент создал заказ
-    New --> InProgress : менеджер принял заказ в работу
-    InProgress --> Ready : заказ собран / изделие изготовлено
-    Ready --> Completed : заказ выдан клиенту
-    New --> Cancelled : клиент или менеджер отменил заказ
-    InProgress --> Cancelled : отмена до завершения
-    Completed --> [*]
-    Cancelled --> [*]
+    [*] --> new : оформление / approve
+    new --> in_progress : менеджер принял
+    in_progress --> ready : изготовлено / собрано
+    ready --> completed : выдано клиенту
+    new --> cancelled : менеджер отменил
+    in_progress --> cancelled : менеджер отменил
+    completed --> [*]
+    cancelled --> [*]
