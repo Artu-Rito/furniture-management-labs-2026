@@ -54,6 +54,7 @@ HTTP status: 200.
 
 Полное описание требований и сценариев - в [docs/01-requirements.md](docs/01-requirements.md).
 Способ проверки требований - в [docs/02-validation.md](docs/02-validation.md).
+Контракт основных ручек - в [docs/03-api-contract.md](docs/03-api-contract.md).
 
 | № | Требование | Приоритет | Состояние |
 |---|---|---|---|
