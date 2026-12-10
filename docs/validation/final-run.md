@@ -17,9 +17,23 @@ Python 3.11.9 в образе, PostgreSQL 16.6-alpine. Выполнялось а
 
 ## Проверка выпуска
 
-Итоговый SHA, проверка чистого клона и ссылки CI добавляются после завершения
-проверок выпускного PR. Приведённые выше результаты относятся к рабочей ветке,
-а не подменяют проверку окончательного коммита.
+Проверяемый кандидат: eabc91eb444a67b0685c9fef0de73f10fa3402eb.
+Чистый клон из GitHub: /tmp/fms-clean-KOhLAL/repo, detached HEAD,
+отдельный Compose project fms-clean-check, новый volume, порт 8011.
+
+- docker compose -p fms-clean-check run --build --rm -T tests: 36 passed in 18.50s.
+- APP_PORT=8011 docker compose -p fms-clean-check up --build -d --wait app: healthy.
+- scripts/smoke.py: FR-1..FR-10 passed.
+- scripts/persistence_check.py before/after с restart app: order_id=3 сохранён,
+  сумма 15000, отмена вернула товар на склад.
+- Красный CI (намеренно 503 в T-01): https://github.com/Artu-Rito/furniture-management-labs-2026/actions/runs/48538368465
+- Зелёный CI после отдельного коммита: https://github.com/Artu-Rito/furniture-management-labs-2026/actions/runs/48538757683
+- Итоговый PR: https://github.com/Artu-Rito/furniture-management-labs-2026/pull/12
+
+После слияния проверяется точный merge SHA; результат фиксируется комментарием PR,
+чтобы добавление записи о проверке не меняло проверяемый коммит рекурсивно.
+Финальные теги: lab-6 и v1.0.0. Старый lab-6 (9f7d0bc) сохраняется как lab-6-initial.
+При уже загруженном старом теге получить новый: git fetch origin tag lab-6 --force.
 
 ## Пределы подтверждения
 
