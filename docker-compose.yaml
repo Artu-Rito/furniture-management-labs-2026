@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: fms
+      POSTGRES_USER: fms
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fms-local-demo}
+    volumes:
+      - fms-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fms -d fms"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://fms:${DB_PASSWORD:-fms-local-demo}@db:5432/fms
+      MANAGER_EMAIL: ${MANAGER_EMAIL:-manager@example.com}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:-Manager-demo-42}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  test-db:
+    image: postgres:16.6-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: fms_test
+      POSTGRES_USER: fms
+      POSTGRES_PASSWORD: test-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fms -d fms_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tests:
+    build: .
+    profiles: ["test"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://fms:test-only@test-db:5432/fms_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic upgrade head && python -m pytest -q"]
+volumes:
+  fms-data:
