@@ -1,21 +1,26 @@
 name: CI
-
 on:
   push:
-    branches: [main, 'lab-*']
+    branches: [main, 'lab-*', completion-final]
   pull_request:
-
+    branches: [main]
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt pytest httpx
-      - name: Run tests
-        run: python -m pytest -q
+      - uses: actions/checkout@v4
+      - name: Validate Compose
+        run: docker compose config --quiet
+      - name: Container tests
+        run: docker compose run --build --rm -T tests
+      - name: Lint
+        run: docker compose run --rm --no-deps tests ruff check src tests scripts migrations
+      - name: Check migrations
+        run: docker compose run --rm tests alembic check
+      - name: Application smoke test
+        run: |
+          docker compose up --build -d --wait app
+          docker compose exec -T app python scripts/smoke.py
+      - name: Cleanup
+        if: always()
+        run: docker compose --profile test down --volumes

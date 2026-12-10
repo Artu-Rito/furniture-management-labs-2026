@@ -1,11 +1,15 @@
 sequenceDiagram
     actor Client as Клиент
-    participant API as Backend API
+    participant API as FastAPI
+    participant Service as services.checkout
     participant DB as PostgreSQL
-
-    Client->>API: POST /orders {"items": [{"product_id": 12, "qty": 1}]}
-    API->>DB: SELECT товар по product_id
-    DB-->>API: товар найден, в наличии
-    API->>DB: INSERT заказ (status = "new")
-    DB-->>API: заказ создан, order_id = 501
-    API-->>Client: 201 Created {"order_id": 501, "status": "new"}
+    Client->>API: POST /orders, Bearer token, без тела
+    API->>DB: Проверить токен и пользователя
+    API->>Service: checkout(session, user)
+    Service->>DB: BEGIN, блокировка корзины User
+    Service->>DB: SELECT корзины и товаров FOR UPDATE
+    DB-->>Service: Стол 12, qty=1, price=15000, stock=3
+    Service->>DB: INSERT Order и OrderItem, stock=2, DELETE корзины
+    Service-->>API: Заказ new, total=15000
+    API->>DB: COMMIT
+    API-->>Client: 201, order_id=N, status=new, total=15000

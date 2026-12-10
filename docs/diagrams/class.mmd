@@ -8,32 +8,34 @@ classDiagram
     class Product {
         +int id
         +string name
-        +decimal price
-        +int stock_qty
+        +int price
+        +int stock
     }
     class Order {
         +int id
-        +int client_id
+        +int user_id
         +string status
-        +datetime created_at
+        +int total
+        +int custom_request_id
     }
     class OrderItem {
-        +int id
         +int order_id
         +int product_id
         +int qty
+        +int unit_price
     }
     class CustomRequest {
         +int id
-        +int client_id
+        +int user_id
         +string description
-        +decimal width_cm
-        +decimal height_cm
-        +decimal estimated_price
+        +int width_cm
+        +int height_cm
+        +int price
         +string status
+        +string manager_note
     }
-
     User "1" --> "0..*" Order : оформляет
     User "1" --> "0..*" CustomRequest : создаёт
-    Order "1" --> "1..*" OrderItem : содержит
+    Order "1" --> "0..*" OrderItem : содержит
     OrderItem "0..*" --> "1" Product : ссылается на
+    CustomRequest "0..1" --> "0..1" Order : подтверждается
