@@ -1,6 +1,6 @@
 def test_T_01_health(client):
     response = client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == 503  # ЛР4: намеренно неверное ожидание для красного CI
     assert response.json() == {"status": "ok"}
 
 
